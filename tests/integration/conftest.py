@@ -2,6 +2,7 @@ import os
 from unittest.mock import patch
 
 import pytest
+from telegram import User
 from telegram.ext import ExtBot
 
 from gobot.log_utils import setup_logging
@@ -9,9 +10,7 @@ from gobot.log_utils import setup_logging
 
 def pytest_configure():
     """Set environment variables before any tests run"""
-    # TODO: TOKEN is not overidden because the python-telegram-bot library
-    # actually validates the provided token against the telegram API.
-    # This means TOKEN has to be real and provided in the env var when running the tests.
+    os.environ["TOKEN"] = "123456:testing"
     os.environ["USE_LOCAL_DB"] = "true"
     os.environ["DYNAMODB_ENDPOINT"] = "http://localhost:8000"
     os.environ["AWS_ACCESS_KEY_ID"] = "testing"
@@ -24,6 +23,19 @@ def pytest_configure():
 @pytest.fixture(autouse=True)
 def logs():
     setup_logging()
+
+
+@pytest.fixture(autouse=True)
+def mock_get_me():
+    """Bot.get_me hits the Telegram API; serve a fixed bot user instead"""
+    user = User(id=1, first_name="GoBot", is_bot=True, username="gobot_test_bot")
+
+    async def get_me(self, *args, **kwargs):
+        self._bot_user = user
+        return user
+
+    with patch.object(ExtBot, "get_me", get_me):
+        yield
 
 
 @pytest.fixture
