@@ -1,4 +1,4 @@
-FROM public.ecr.aws/lambda/python:3.15.2026.12.06.14 AS build
+FROM public.ecr.aws/lambda/python:3.15.2026.12.11.14 AS build
 
 LABEL maintainer="Rafael Kübler da Silva"
 
